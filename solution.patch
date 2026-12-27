@@ -1,0 +1,20 @@
+﻿--- a/env/ledger.mjs
++++ b/env/ledger.mjs
+@@ -1,10 +1,11 @@
+ export function postJournal(entries, seenKeys = new Set()) {
+   if (entries.key && seenKeys.has(entries.key)) {
+     return { status: "duplicate", posted: false };
+   }
+-  const totalDebit = entries.debits.reduce((a, b) => Math.round((a + b) * 100) / 100, 0);
+-  const totalCredit = entries.credits.reduce((a, b) => Math.round((a + b) * 100) / 100, 0);
+-  if (totalDebit !== totalCredit) {
++  const toCents = (arr) => arr.reduce((sum, v) => sum + Math.round(Number(v) * 100), 0);
++  const totalDebitCents = toCents(entries.debits);
++  const totalCreditCents = toCents(entries.credits);
++  if (totalDebitCents !== totalCreditCents) {
+     return { status: "unbalanced", posted: false };
+   }
+   if (entries.key) seenKeys.add(entries.key);
+-  return { status: "posted", posted: true, totalDebit };
++  return { status: "posted", posted: true, totalDebit: totalDebitCents / 100 };
+ }
